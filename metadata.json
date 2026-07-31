@@ -1,0 +1,6 @@
+{
+  "name": "MAHRAJA - Elite Dark Luxury Fitness",
+  "description": "A $50,000+ dark luxury fitness coaching platform featuring AI macro/calorie calculators, interactive transformations, program enrollment, WhatsApp consultation, and complete admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

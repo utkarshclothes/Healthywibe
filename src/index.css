@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@500;700&display=swap');
+
+@layer base {
+  :root {
+    --font-serif: 'Cinzel', serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'Space Grotesk', monospace;
+  }
+
+  body {
+    background-color: #050505;
+    color: #F3F4F6;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    selection-background-color: #C5A059;
+    selection-color: #050505;
+  }
+
+  h1, h2, h3, .font-serif-luxury {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+  background: #1A1A1A;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C5A059;
+}
+
+/* Gold Text Gradient */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #F5E5C9 0%, #E2C288 30%, #C5A059 65%, #9E7D3B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-silver-gradient {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 40%, #94A3B8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Gold Metallic Border */
+.border-gold-gradient {
+  border-image: linear-gradient(135deg, rgba(226,194,136,0.8), rgba(197,160,89,0.3), rgba(158,125,59,0.6)) 1;
+}
+
+.gold-glow {
+  box-shadow: 0 0 30px rgba(197, 160, 89, 0.18);
+}
+
+.gold-glow-lg {
+  box-shadow: 0 0 50px rgba(197, 160, 89, 0.28);
+}
+
+.gold-glow-sm {
+  box-shadow: 0 0 15px rgba(197, 160, 89, 0.12);
+}
+
+/* Glassmorphism Luxury Card */
+.glass-panel {
+  background: #0F0F0F;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+  background: #141414;
+  border-color: rgba(197, 160, 89, 0.35);
+  box-shadow: 0 10px 40px -10px rgba(197, 160, 89, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Pulse animation for live badge */
+@keyframes goldPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
+}
+
+.animate-gold-pulse {
+  animation: goldPulse 2s infinite ease-in-out;
+}
+
