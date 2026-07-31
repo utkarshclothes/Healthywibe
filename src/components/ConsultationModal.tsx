@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Crown, Calendar, Clock, CheckCircle2, Send, X, MessageSquare } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { addStoredLead } from '../utils/storage';
 
 interface ConsultationModalProps {
   onClose: () => void;
@@ -16,6 +17,19 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({ onClose })
 
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
+    if (name && email) {
+      addStoredLead({
+        id: "LEAD-" + Date.now().toString(36).toUpperCase(),
+        name,
+        email,
+        phone: phone || "Not provided",
+        goal: goal + ` (Call: ${selectedDate})`,
+        experience: "VIP Strategy Call",
+        budget: "VIP Coaching",
+        status: "NEW",
+        createdAt: new Date().toISOString()
+      });
+    }
     setStep(2);
     confetti({
       particleCount: 110,

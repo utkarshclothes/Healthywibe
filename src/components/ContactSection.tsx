@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Crown, MessageSquare, Send, CheckCircle2, Phone, Mail, MapPin, Loader2, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { addStoredLead } from '../utils/storage';
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -28,16 +29,41 @@ export const ContactSection: React.FC = () => {
         body: JSON.stringify(formData)
       });
       const data = await res.json();
-      if (data.success) {
-        setSubmitted(true);
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-      }
+      
+      const newLeadObj = data.lead || {
+        id: "LEAD-" + Date.now().toString(36).toUpperCase(),
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone || "Not provided",
+        goal: formData.goal,
+        experience: formData.experience,
+        budget: formData.budget,
+        status: "NEW",
+        createdAt: new Date().toISOString()
+      };
+      addStoredLead(newLeadObj);
+
+      setSubmitted(true);
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
     } catch (err) {
       console.error(err);
+      // Fallback save in case network fails
+      addStoredLead({
+        id: "LEAD-" + Date.now().toString(36).toUpperCase(),
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone || "Not provided",
+        goal: formData.goal,
+        experience: formData.experience,
+        budget: formData.budget,
+        status: "NEW",
+        createdAt: new Date().toISOString()
+      });
+      setSubmitted(true);
     } finally {
       setLoading(false);
     }

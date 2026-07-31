@@ -1,16 +1,29 @@
-import React, { useState } from 'react';
-import { INITIAL_TRANSFORMATIONS } from '../data/initialData';
+import React, { useState, useEffect } from 'react';
 import { Transformation, GoalCategory } from '../types';
 import { Crown, CheckCircle2, Sliders, Star, TrendingDown, ArrowRight, ShieldCheck, Flame, Scale } from 'lucide-react';
+import { getStoredTransformations } from '../utils/storage';
 
 interface TransformationsProps {
   onOpenConsultation: () => void;
 }
 
 export const Transformations: React.FC<TransformationsProps> = ({ onOpenConsultation }) => {
+  const [transformations, setTransformations] = useState<Transformation[]>(() => getStoredTransformations());
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
-  const [activeClient, setActiveClient] = useState<Transformation>(INITIAL_TRANSFORMATIONS[0]);
+  const [activeClient, setActiveClient] = useState<Transformation>(() => transformations[0] || getStoredTransformations()[0]);
   const [sliderPosition, setSliderPosition] = useState<number>(50);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const updated = getStoredTransformations();
+      setTransformations(updated);
+      if (!updated.some(t => t.id === activeClient.id) && updated.length > 0) {
+        setActiveClient(updated[0]);
+      }
+    };
+    window.addEventListener('mahraja_data_updated', handleUpdate);
+    return () => window.removeEventListener('mahraja_data_updated', handleUpdate);
+  }, [activeClient.id]);
 
   const categories = [
     { id: 'ALL', label: 'All Results' },
@@ -21,8 +34,8 @@ export const Transformations: React.FC<TransformationsProps> = ({ onOpenConsulta
   ];
 
   const filteredList = selectedCat === 'ALL'
-    ? INITIAL_TRANSFORMATIONS
-    : INITIAL_TRANSFORMATIONS.filter(t => t.category === selectedCat);
+    ? transformations
+    : transformations.filter(t => t.category === selectedCat);
 
   return (
     <section id="transformations" className="py-24 relative bg-[#08080A] border-t border-zinc-900 overflow-hidden">

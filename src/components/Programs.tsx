@@ -1,15 +1,24 @@
-import React, { useState } from 'react';
-import { INITIAL_PROGRAMS } from '../data/initialData';
+import React, { useState, useEffect } from 'react';
 import { Program, GoalCategory } from '../types';
 import { Crown, Star, Clock, Flame, Shield, ArrowRight, Check, X, Sparkles, Utensils, Calendar } from 'lucide-react';
+import { getStoredPrograms } from '../utils/storage';
 
 interface ProgramsProps {
   onOpenConsultation: () => void;
 }
 
 export const Programs: React.FC<ProgramsProps> = ({ onOpenConsultation }) => {
+  const [programsList, setProgramsList] = useState<Program[]>(() => getStoredPrograms());
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [activeModalProgram, setActiveModalProgram] = useState<Program | null>(null);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setProgramsList(getStoredPrograms());
+    };
+    window.addEventListener('mahraja_data_updated', handleUpdate);
+    return () => window.removeEventListener('mahraja_data_updated', handleUpdate);
+  }, []);
 
   const categories = [
     { id: 'ALL', label: 'All Royal Programs' },
@@ -20,8 +29,8 @@ export const Programs: React.FC<ProgramsProps> = ({ onOpenConsultation }) => {
   ];
 
   const filteredPrograms = selectedCategory === 'ALL'
-    ? INITIAL_PROGRAMS
-    : INITIAL_PROGRAMS.filter(p => p.category === selectedCategory);
+    ? programsList
+    : programsList.filter(p => p.category === selectedCategory);
 
   return (
     <section id="programs" className="py-24 relative bg-[#050505] border-t border-white/10 overflow-hidden">

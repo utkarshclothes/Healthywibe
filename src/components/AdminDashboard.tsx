@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { INITIAL_LEADS, INITIAL_PROGRAMS, INITIAL_TRANSFORMATIONS, INITIAL_PRICING } from '../data/initialData';
+import { INITIAL_PROGRAMS } from '../data/initialData';
 import { Lead, Program, Transformation, PricingPlan } from '../types';
 import { Crown, ShieldCheck, Users, DollarSign, Activity, CheckCircle, Plus, Edit, Trash2, X, FileText, Search, Lock, Key, AlertCircle, LogOut } from 'lucide-react';
+import { 
+  getStoredLeads, 
+  saveStoredLeads, 
+  getStoredTransformations, 
+  saveStoredTransformations, 
+  addStoredTransformation,
+  getStoredPrograms,
+  saveStoredPrograms 
+} from '../utils/storage';
 
 interface AdminDashboardProps {
   onClose: () => void;
@@ -21,9 +30,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose }) => {
   const [newPin, setNewPin] = useState('');
 
   const [activeTab, setActiveTab] = useState<'LEADS' | 'PROGRAMS' | 'TRANSFORMATIONS' | 'ANALYTICS'>('LEADS');
-  const [leadsList, setLeadsList] = useState<Lead[]>(INITIAL_LEADS);
-  const [transformationsList, setTransformationsList] = useState<Transformation[]>(INITIAL_TRANSFORMATIONS);
+  const [leadsList, setLeadsList] = useState<Lead[]>(() => getStoredLeads());
+  const [transformationsList, setTransformationsList] = useState<Transformation[]>(() => getStoredTransformations());
+  const [programsList, setProgramsList] = useState<Program[]>(() => getStoredPrograms());
   const [leadSearch, setLeadSearch] = useState('');
+
+  // Listen for data changes across tabs / modals
+  useEffect(() => {
+    const handleUpdate = () => {
+      setLeadsList(getStoredLeads());
+      setTransformationsList(getStoredTransformations());
+      setProgramsList(getStoredPrograms());
+    };
+    window.addEventListener('mahraja_data_updated', handleUpdate);
+    return () => window.removeEventListener('mahraja_data_updated', handleUpdate);
+  }, []);
 
   // Add new transformation form state
   const [newTransName, setNewTransName] = useState('');
@@ -59,7 +80,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose }) => {
   };
 
   const handleUpdateLeadStatus = (leadId: string, newStatus: Lead['status']) => {
-    setLeadsList(leadsList.map(l => l.id === leadId ? { ...l, status: newStatus } : l));
+    const updated = leadsList.map(l => l.id === leadId ? { ...l, status: newStatus } : l);
+    setLeadsList(updated);
+    saveStoredLeads(updated);
   };
 
   const handleAddTransformation = (e: React.FormEvent) => {
@@ -82,7 +105,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose }) => {
       rating: 5,
       verified: true
     };
-    setTransformationsList([item, ...transformationsList]);
+    const updated = addStoredTransformation(item);
+    setTransformationsList(updated);
     setNewTransName('');
     setShowAddTransModal(false);
   };
